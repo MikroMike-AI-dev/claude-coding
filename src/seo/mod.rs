@@ -55,7 +55,19 @@ impl Report {
 }
 
 pub async fn crawl(mut start: Url, max_pages: usize) -> laravel::Result<Report> {
-    let first = fetch(&start).await?;
+    let first = match fetch(&start).await {
+        Ok(response) => response,
+        // Raportoidaan eikä kaadeta, jotta muut tarkistukset näkyvät.
+        Err(error) => {
+            return Ok(Report {
+                reachability: Vec::new(),
+                problems: BTreeMap::from([(start.to_string(), vec![format!("Ei vastausta: {error}")])]),
+                start,
+                pages_checked: 0,
+                truncated: false,
+            });
+        }
+    };
 
     // Seurataan uudelleenohjaus, esim. http -> https tai www-osoitteeseen.
     start = Url::parse(first.url())?;

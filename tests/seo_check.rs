@@ -63,3 +63,13 @@ async fn reports_reachability_checks(app: Application) {
         .assert_output_contains("✅ Olematon sivu palauttaa 404")
         .assert_output_contains("❌ http ohjautuu https-osoitteeseen");
 }
+
+#[laravel::test]
+async fn reports_an_unreachable_site(app: Application) {
+    let _http = client::fake().with("example.test*", client::response().status(503));
+
+    app.command("seo:check https://example.test/ --skip-certificate")
+        .await
+        .assert_successful()
+        .assert_output_contains("❌ Etusivu vastaa: HTTP 503");
+}
