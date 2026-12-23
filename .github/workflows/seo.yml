@@ -10,7 +10,7 @@ on:
             max_pages:
                 description: Enintään näin monta sivua
                 required: true
-                default: "100"
+                default: '100'
 
 permissions:
     contents: read
