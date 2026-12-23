@@ -1,0 +1,42 @@
+name: SEO-tarkistus
+
+on:
+    workflow_dispatch:
+        inputs:
+            url:
+                description: Tarkistettava sivusto
+                required: true
+                default: https://mikromike.fi/
+            max_pages:
+                description: Enintään näin monta sivua
+                required: true
+                default: "100"
+
+permissions:
+    contents: read
+
+jobs:
+    tarkistus:
+        runs-on: ubuntu-latest
+        timeout-minutes: 30
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: dtolnay/rust-toolchain@stable
+
+            - uses: Swatinem/rust-cache@v2
+
+            - name: Tarkista sivusto
+              env:
+                  CARGO_BUILD_BUILD_DIR: '{workspace-root}/target'
+                  SITE_URL: ${{ inputs.url }}
+                  MAX_PAGES: ${{ inputs.max_pages }}
+              run: |
+                  cp .env.example .env
+                  cargo run --quiet -- seo:check "$SITE_URL" --max-pages "$MAX_PAGES" --output raportti.md
+                  cat raportti.md >> "$GITHUB_STEP_SUMMARY"
+
+            - uses: actions/upload-artifact@v4
+              with:
+                  name: seo-raportti
+                  path: raportti.md
