@@ -1,6 +1,7 @@
 //! Käy sivuston läpi ja kerää hakunäkyvyyteen vaikuttavat puutteet.
 
 mod page;
+mod reachability;
 
 use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::fmt::Write;
@@ -8,7 +9,10 @@ use std::fmt::Write;
 use laravel::http::client::{self, reqwest::Url};
 use laravel::prelude::*;
 
+pub use reachability::check as check_reachability;
+
 pub struct Report {
+    pub reachability: Vec<reachability::Check>,
     pub start: Url,
     pub pages_checked: usize,
     pub truncated: bool,
@@ -24,6 +28,15 @@ impl Report {
             self.pages_checked,
             self.problems.len()
         );
+
+        if !self.reachability.is_empty() {
+            out.push_str("\n## Vaihe 1: Tavoitettavuus ja HTTPS\n\n");
+
+            for check in &self.reachability {
+                let mark = if check.passed { "✅" } else { "❌" };
+                let _ = writeln!(out, "- {mark} {}: {}", check.name, check.detail);
+            }
+        }
 
         if self.truncated {
             out.push_str("\n**Sivuraja täyttyi, joten kaikkea ei käyty läpi.**\n");
@@ -150,6 +163,7 @@ pub async fn crawl(mut start: Url, max_pages: usize) -> laravel::Result<Report> 
     }
 
     Ok(Report {
+        reachability: Vec::new(),
         start,
         pages_checked,
         truncated,

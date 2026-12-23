@@ -16,9 +16,15 @@ async fn seo_check(
     /// Kirjoita raportti tähän Markdown-tiedostoon.
     #[arg(long)]
     output: Option<PathBuf>,
+    /// Älä avaa erillistä yhteyttä varmenteen tarkistamiseksi.
+    #[arg(long)]
+    skip_certificate: bool,
     console: &mut Console,
 ) -> laravel::Result<()> {
-    let report = seo::crawl(Url::parse(&url)?, max_pages).await?;
+    let url = Url::parse(&url)?;
+    let reachability = seo::check_reachability(&url, !skip_certificate).await?;
+    let mut report = seo::crawl(url, max_pages).await?;
+    report.reachability = reachability;
     let markdown = report.to_markdown();
 
     match output {

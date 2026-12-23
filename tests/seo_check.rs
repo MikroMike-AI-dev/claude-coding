@@ -27,7 +27,7 @@ async fn reports_broken_links_missing_tags_and_duplicates(app: Application) {
         .with("example.test/sitemap.xml", 404)
         .with("example.test*", html(HOME));
 
-    app.command("seo:check https://example.test/")
+    app.command("seo:check https://example.test/ --skip-certificate")
         .await
         .assert_successful()
         .assert_output_contains("Tarkistettuja sivuja: 2.")
@@ -44,8 +44,22 @@ async fn reports_broken_links_missing_tags_and_duplicates(app: Application) {
 async fn stops_at_the_page_limit(app: Application) {
     let _http = client::fake().with("example.test*", html(HOME));
 
-    app.command("seo:check https://example.test/ --max-pages 1")
+    app.command("seo:check https://example.test/ --skip-certificate --max-pages 1")
         .await
         .assert_successful()
         .assert_output_contains("Sivuraja täyttyi");
+}
+
+#[laravel::test]
+async fn reports_reachability_checks(app: Application) {
+    let _http = client::fake()
+        .with("*seo-check-sivua-ei-ole", 404)
+        .with("example.test*", html(HOME));
+
+    app.command("seo:check https://example.test/ --skip-certificate")
+        .await
+        .assert_successful()
+        .assert_output_contains("✅ Etusivu vastaa: HTTP 200")
+        .assert_output_contains("✅ Olematon sivu palauttaa 404")
+        .assert_output_contains("❌ http ohjautuu https-osoitteeseen");
 }
