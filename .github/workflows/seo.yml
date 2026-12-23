@@ -34,6 +34,7 @@ jobs:
               run: |
                   cp .env.example .env
                   cargo run --quiet -- seo:check "$SITE_URL" --max-pages "$MAX_PAGES" --output raportti.md
+                  cat raportti.md
                   cat raportti.md >> "$GITHUB_STEP_SUMMARY"
 
             - uses: actions/upload-artifact@v4
