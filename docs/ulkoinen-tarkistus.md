@@ -12,13 +12,13 @@ Tarkistukset ovat kevyitä ja lukevia. Ne on tarkoitettu omalle sivustolle tai s
 | --- | --- | --- |
 | Etusivu vastaa (HTTP 200) | kyllä | OK |
 | `http://` ohjautuu `https://`-osoitteeseen | kyllä | OK |
-| `www` ja ilman `www` päätyvät samaan osoitteeseen | kyllä | **Korjattava:** `www` palauttaa HTTP 500 |
+| `www` ja ilman `www` päätyvät samaan osoitteeseen | kyllä | OK, `www` ohjataan |
 | TLS-varmenne on voimassa, ja milloin se vanhenee | kyllä | OK, 42 päivää jäljellä |
 | Olematon sivu palauttaa 404 | kyllä | OK |
 
 **Menetelmä:** `seo:check` GitHub Actionsissa. Kohde `https://mikromike.fi/`.
 
-**Havainto:** aiemmat aikakatkaisut johtuivat palvelimen omasta estosäännöstä, joka pysäytettiin ennen uutta ajoa.
+**Korjattu 26.12.:** palvelimen oma estosäännöstö pysäytettiin, ja `www` ohjataan nyt osoitteeseen ilman `www`-alkua (aiemmin HTTP 500).
 
 ## Vaihe 2: Löydettävyys hakukoneissa
 
