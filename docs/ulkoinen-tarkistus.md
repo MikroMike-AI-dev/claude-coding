@@ -8,19 +8,17 @@ Tarkistukset ovat kevyitä ja lukevia. Ne on tarkoitettu omalle sivustolle tai s
 
 ## Vaihe 1: Tavoitettavuus ja HTTPS
 
-| Tarkistus | Työkalussa | Tulos 23.12.2026 |
+| Tarkistus | Työkalussa | Tulos 26.12.2026 |
 | --- | --- | --- |
-| Etusivu vastaa (HTTP 200) | kyllä | OK, mutta ei joka kerta |
+| Etusivu vastaa (HTTP 200) | kyllä | OK |
 | `http://` ohjautuu `https://`-osoitteeseen | kyllä | OK |
-| `www` ja ilman `www` päätyvät samaan osoitteeseen | kyllä | avoin (aikakatkaisu) |
-| TLS-varmenne on voimassa, ja milloin se vanhenee | kyllä | avoin (aikakatkaisu) |
-| Olematon sivu palauttaa 404 | kyllä | avoin (aikakatkaisu) |
+| `www` ja ilman `www` päätyvät samaan osoitteeseen | kyllä | **Korjattava:** `www` palauttaa HTTP 500 |
+| TLS-varmenne on voimassa, ja milloin se vanhenee | kyllä | OK, 42 päivää jäljellä |
+| Olematon sivu palauttaa 404 | kyllä | OK |
 
 **Menetelmä:** `seo:check` GitHub Actionsissa. Kohde `https://mikromike.fi/`.
 
-**Havainto:** iltapäivän ajoissa yhteys ensin torjuttiin (connection refused), ja seuraavassa ajossa kaksi tarkistusta onnistui ennen aikakatkaisuja. Aamun ajoissa 40 sivua vastasi. Syytä ei tiedetä.
-
-**Selvitettävä:** palvelimen ja palomuurin lokit ajojen ajalta (estetäänkö toistuvat pyynnöt tai ulkomaiset osoitteet?) sekä vastaako sivusto samaan aikaan muualta.
+**Havainto:** aiemmat aikakatkaisut johtuivat palvelimen omasta estosäännöstä, joka pysäytettiin ennen uutta ajoa.
 
 ## Vaihe 2: Löydettävyys hakukoneissa
 
