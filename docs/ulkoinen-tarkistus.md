@@ -22,13 +22,17 @@ Tarkistukset ovat kevyitä ja lukevia. Ne on tarkoitettu omalle sivustolle tai s
 
 ## Vaihe 2: Löydettävyys hakukoneissa
 
-| Tarkistus | Työkalussa |
-| --- | --- |
-| `robots.txt` löytyy eikä estä tärkeitä sivuja | osin (vain löytyminen) |
-| Sivustokartta löytyy ja sen osoitteet toimivat | osin (vain `/sitemap.xml`) |
-| `noindex`-merkinnät ovat vain siellä, missä kuuluu | kyllä (merkinnät listataan) |
-| Canonical-osoite on määritelty | osin (vain olemassaolo) |
-| Kieliversiot on merkitty (`hreflang`) | ei |
+| Tarkistus | Työkalussa | Tulos 26.12.2026 |
+| --- | --- | --- |
+| `robots.txt` löytyy eikä estä tärkeitä sivuja | osin (vain löytyminen) | löytyy, sisältöä ei vielä arvioitu |
+| Sivustokartta löytyy ja sen osoitteet toimivat | osin (vain `/sitemap.xml`) | OK, 24 osoitetta (kaikkia ei testattu) |
+| `noindex`-merkinnät ovat vain siellä, missä kuuluu | kyllä (merkinnät listataan) | OK, vain hakutulossivuilla |
+| Canonical-osoite on määritelty | osin (vain olemassaolo) | OK, löytyy |
+| Kieliversiot on merkitty (`hreflang`) | ei | avoin |
+
+**Korjattu 26.12.:** sivustokartta luotiin ja ajastettiin päivittymään joka yö, ja `robots.txt` viittaa nyt siihen.
+
+**Jäljellä:** kartan lähettäminen Google Search Consoleen ja Bing Webmaster Toolsiin.
 
 ## Vaihe 3: Sivujen perustiedot
 
