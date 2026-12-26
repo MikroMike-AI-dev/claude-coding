@@ -73,3 +73,22 @@ async fn reports_an_unreachable_site(app: Application) {
         .assert_successful()
         .assert_output_contains("❌ Etusivu vastaa: HTTP 503");
 }
+
+#[laravel::test]
+async fn reports_open_graph_and_structured_data(app: Application) {
+    const PAGE: &str = r#"<html lang="fi"><head>
+<meta property="og:title" content="Otsikko">
+<meta property="og:image" content="">
+<script type="application/ld+json">{"@graph":[{"@type":["LocalBusiness","Store"],"address":{"@type":"PostalAddress"}}]}</script>
+<script type="application/ld+json">{rikki</script>
+</head><body></body></html>"#;
+
+    let _http = client::fake().with("example.test*", html(PAGE));
+
+    app.command("seo:check https://example.test/ --skip-certificate")
+        .await
+        .assert_successful()
+        .assert_output_contains("Jakotietoja puuttuu: og:description, og:image, og:url")
+        .assert_output_contains("Löydetyt tyypit: LocalBusiness, PostalAddress, Store")
+        .assert_output_contains("ei ole kelvollista JSONia");
+}

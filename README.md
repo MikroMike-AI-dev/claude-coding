@@ -6,6 +6,7 @@ Kokeiluprojekti [Laravel Rustilla](https://github.com/laravel/rust) (beta). Kome
 - puuttuvat tai ylimääräiset `<h1>`-otsikot
 - `noindex`-merkinnät, puuttuvat `lang`- ja canonical-tiedot
 - kuvat ilman `alt`-tekstiä
+- puuttuvat jakotiedot (Open Graph) ja virheellinen rakenteinen data (JSON-LD); löydetyt tyypit listataan
 - rikkinäiset sisäiset linkit
 - puuttuvat `robots.txt` ja `sitemap.xml`
 

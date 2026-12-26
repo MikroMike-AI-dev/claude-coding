@@ -42,8 +42,10 @@ Tarkistukset ovat kevyitä ja lukevia. Ne on tarkoitettu omalle sivustolle tai s
 | Jokaisella sivulla on oma meta-kuvaus | kyllä |
 | Yksi pääotsikko (`<h1>`) | kyllä |
 | Sivun kieli on merkitty (`<html lang>`) | kyllä |
-| Jakotiedot (Open Graph) | ei |
-| Rakenteinen data, esim. `LocalBusiness` | ei |
+| Jakotiedot (Open Graph) | kyllä |
+| Rakenteinen data, esim. `LocalBusiness` | osin (vain JSON-LD: tyypit ja JSON-syntaksi) |
+
+**Tulokset:** odottavat ajoa oikeaa sivustoa vastaan.
 
 ## Vaihe 4: Linkit ja sisältö
 

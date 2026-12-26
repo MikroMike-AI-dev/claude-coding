@@ -1,11 +1,15 @@
 //! Yhden HTML-sivun tarkistukset.
 
+use std::collections::BTreeSet;
+
 use laravel::http::client::reqwest::Url;
 use scraper::{Html, Selector};
+use serde_json::Value;
 
 const TITLE_MAX: usize = 60;
 const TITLE_MIN: usize = 10;
 const DESCRIPTION_MAX: usize = 160;
+const OPEN_GRAPH: [&str; 4] = ["og:title", "og:description", "og:image", "og:url"];
 
 #[derive(Default)]
 pub struct Page {
@@ -13,6 +17,8 @@ pub struct Page {
     pub description: Option<String>,
     pub links: Vec<Url>,
     pub problems: Vec<String>,
+    /// JSON-LD:n @type-arvot.
+    pub structured_types: BTreeSet<String>,
 }
 
 pub fn analyze(url: &Url, html: &str) -> Page {
@@ -63,6 +69,24 @@ pub fn analyze(url: &Url, html: &str) -> Page {
         problems.push(format!("{images} kuvalta puuttuu alt-teksti"));
     }
 
+    let missing: Vec<&str> = OPEN_GRAPH
+        .into_iter()
+        .filter(|property| !has_property(&document, property))
+        .collect();
+
+    if !missing.is_empty() {
+        problems.push(format!("Jakotietoja puuttuu: {}", missing.join(", ")));
+    }
+
+    let mut structured_types = BTreeSet::new();
+
+    for script in select(&document, r#"script[type="application/ld+json"]"#) {
+        match serde_json::from_str(&script.text().collect::<String>()) {
+            Ok(data) => collect_types(&data, &mut structured_types),
+            Err(_) => problems.push("Rakenteinen data (JSON-LD) ei ole kelvollista JSONia".to_string()),
+        }
+    }
+
     let base = select(&document, "base[href]")
         .first()
         .and_then(|element| element.attr("href"))
@@ -85,6 +109,7 @@ pub fn analyze(url: &Url, html: &str) -> Page {
         description,
         links,
         problems,
+        structured_types,
     }
 }
 
@@ -105,6 +130,33 @@ fn meta(document: &Html, name: &str) -> Option<String> {
         .and_then(|element| element.attr("content"))
         .map(squash)
         .filter(|content| !content.is_empty())
+}
+
+fn has_property(document: &Html, property: &str) -> bool {
+    select(document, "meta[property][content]").iter().any(|element| {
+        element.attr("property") == Some(property)
+            && element
+                .attr("content")
+                .is_some_and(|content| !content.trim().is_empty())
+    })
+}
+
+// Tyypit voivat olla sisäkkäin, esim. @graph-listassa tai toisen kohteen kentässä.
+fn collect_types(value: &Value, types: &mut BTreeSet<String>) {
+    match value {
+        Value::Object(object) => {
+            for (key, value) in object {
+                if key == "@type" {
+                    let names = value.as_array().map_or(std::slice::from_ref(value), Vec::as_slice);
+                    types.extend(names.iter().filter_map(Value::as_str).map(str::to_string));
+                } else {
+                    collect_types(value, types);
+                }
+            }
+        }
+        Value::Array(items) => items.iter().for_each(|item| collect_types(item, types)),
+        _ => {}
+    }
 }
 
 fn squash(text: &str) -> String {
