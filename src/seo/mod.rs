@@ -3,7 +3,7 @@
 mod page;
 mod reachability;
 
-use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 use std::fmt::Write;
 
 use laravel::http::client::{self, reqwest::Url};
@@ -16,6 +16,7 @@ pub struct Report {
     pub start: Url,
     pub pages_checked: usize,
     pub truncated: bool,
+    pub structured_types: BTreeSet<String>,
     /// Ongelmat osoitteittain.
     pub problems: BTreeMap<String, Vec<String>>,
 }
@@ -42,6 +43,17 @@ impl Report {
             out.push_str("\n**Sivuraja täyttyi, joten kaikkea ei käyty läpi.**\n");
         }
 
+        if self.pages_checked > 0 {
+            out.push_str("\n## Rakenteinen data (JSON-LD)\n\n");
+
+            if self.structured_types.is_empty() {
+                out.push_str("Yhtään tyyppiä ei löytynyt.\n");
+            } else {
+                let types: Vec<&str> = self.structured_types.iter().map(String::as_str).collect();
+                let _ = writeln!(out, "Löydetyt tyypit: {}", types.join(", "));
+            }
+        }
+
         for (url, problems) in &self.problems {
             let _ = write!(out, "\n## {url}\n\n");
 
@@ -65,6 +77,7 @@ pub async fn crawl(mut start: Url, max_pages: usize) -> laravel::Result<Report> 
                 start,
                 pages_checked: 0,
                 truncated: false,
+                structured_types: BTreeSet::new(),
             });
         }
     };
@@ -79,6 +92,7 @@ pub async fn crawl(mut start: Url, max_pages: usize) -> laravel::Result<Report> 
     let mut descriptions: BTreeMap<String, Vec<String>> = BTreeMap::new();
     let mut problems: BTreeMap<String, Vec<String>> = BTreeMap::new();
     let mut visited = HashSet::new();
+    let mut structured_types = BTreeSet::new();
     let mut pages_checked = 0;
     let mut requests = 0;
     let mut truncated = false;
@@ -147,6 +161,8 @@ pub async fn crawl(mut start: Url, max_pages: usize) -> laravel::Result<Report> 
             descriptions.entry(description).or_default().push(final_url.to_string());
         }
 
+        structured_types.extend(page.structured_types);
+
         if !page.problems.is_empty() {
             problems.entry(final_url.to_string()).or_default().extend(page.problems);
         }
@@ -179,6 +195,7 @@ pub async fn crawl(mut start: Url, max_pages: usize) -> laravel::Result<Report> 
         start,
         pages_checked,
         truncated,
+        structured_types,
         problems,
     })
 }
